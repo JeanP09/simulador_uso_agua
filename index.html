@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulador de Uso del Agua de Riego</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <style>
+    * {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d5a3d 50%, #1e3a5f 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(79, 172, 254, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      animation: slideDown 0.8s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .title-main {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #4faaff 0%, #22c55e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .subtitle {
+      color: #e0e7ff;
+      font-size: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .card {
+      border: none;
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-input {
+      animation-delay: 0.2s;
+    }
+
+    .card-results {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-body {
+      padding: 2rem;
+    }
+
+    .card h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .card h2::before {
+      content: '';
+      width: 4px;
+      height: 24px;
+      background: linear-gradient(135deg, #4faaff, #22c55e);
+      border-radius: 2px;
+    }
+
+    .form-label {
+      color: #334155;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.85rem;
+    }
+
+    .form-select, .form-control {
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      background-color: #f8fafc;
+    }
+
+    .form-select:focus, .form-control:focus {
+      border-color: #4faaff;
+      background-color: #fff;
+      box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+    }
+
+    .btn-calculate {
+      background: linear-gradient(135deg, #4faaff 0%, #22c55e 100%);
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 0.95rem 2rem;
+      border-radius: 10px;
+      margin-top: 1rem;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+    }
+
+    .btn-calculate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(79, 172, 254, 0.5);
+      color: white;
+    }
+
+    .btn-calculate:active {
+      transform: translateY(0);
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem;
+      background: linear-gradient(135deg, rgba(79, 172, 254, 0.05) 0%, rgba(34, 197, 94, 0.05) 100%);
+      border-left: 4px solid #4faaff;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .result-item:hover {
+      background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(34, 197, 94, 0.1) 100%);
+      border-left-color: #22c55e;
+      transform: translateX(4px);
+    }
+
+    .result-label {
+      font-weight: 600;
+      color: #334155;
+      font-size: 0.95rem;
+    }
+
+    .result-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .result-unit {
+      font-size: 0.85rem;
+      color: #64748b;
+      margin-left: 0.5rem;
+    }
+
+    .message-box {
+      padding: 1.5rem;
+      border-radius: 12px;
+      margin-top: 1.5rem;
+      font-weight: 500;
+      animation: slideUp 0.4s ease-out;
+      border-left: 5px solid;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-good {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.1) 0%, rgba(79, 172, 254, 0.05) 100%);
+      color: #166534;
+      border-left-color: #22c55e;
+    }
+
+    .message-warning {
+      background: linear-gradient(135deg, rgba(234, 179, 8, 0.1) 0%, rgba(251, 146, 60, 0.05) 100%);
+      color: #a16207;
+      border-left-color: #eab308;
+    }
+
+    .message-critical {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(249, 115, 22, 0.05) 100%);
+      color: #7f1d1d;
+      border-left-color: #ef4444;
+    }
+
+    .note-text {
+      font-size: 0.85rem;
+      color: #64748b;
+      line-height: 1.6;
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+
+    footer {
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      margin-top: 3rem;
+      padding-bottom: 1rem;
+    }
+
+    .input-group-text {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .title-main {
+        font-size: 1.8rem;
+      }
+
+      .card-body {
+        padding: 1.5rem;
+      }
+
+      .result-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .result-value {
+        margin-top: 0.5rem;
+      }
+    }
+
+    /* Animación de carga */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(79, 172, 254, 0.3);
+      border-radius: 50%;
+      border-top-color: #4faaff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <header class="mb-5 text-center">
+      <h1 class="title-main">💧 Simulador Agrícola</h1>
+      <p class="subtitle">Optimiza el uso del agua de riego y analiza el impacto ambiental en tu cultivo</p>
+    </header>
+
+    <div class="row g-4">
+      <!-- ENTRADA DE PARÁMETROS -->
+      <div class="col-lg-6">
+        <div class="card card-input">
+          <div class="card-body">
+            <h2>Configuración del Riego</h2>
+
+            <div class="mb-3">
+              <label for="metodoRiego" class="form-label">🌊 Método de riego</label>
+              <select id="metodoRiego" class="form-select">
+                <option value="inundacion">Riego por inundación (muy ineficiente)</option>
+                <option value="aspersion">Riego por aspersión (eficiencia media)</option>
+                <option value="goteo">Riego por goteo (alta eficiencia)</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="frecuenciaRiego" class="form-label">📅 Frecuencia de riego</label>
+              <select id="frecuenciaRiego" class="form-select">
+                <option value="baja">Baja (1 vez/semana)</option>
+                <option value="media" selected>Media (3 veces/semana)</option>
+                <option value="alta">Alta (6 veces/semana)</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="areaCultivo" class="form-label">🌾 Área de cultivo (hectáreas)</label>
+              <input type="number" id="areaCultivo" class="form-control" value="1" min="0.1" step="0.1" />
+            </div>
+
+            <button id="btnCalcular" class="btn btn-calculate w-100">
+              📊 Calcular Resultados
+            </button>
+
+            <p class="note-text">
+              <strong>💡 Nota:</strong> Los valores son referenciales. Mayor cantidad de agua no siempre significa mayor producción, pero sí aumenta el impacto ambiental. Encuentra el equilibrio óptimo.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULTADOS -->
+      <div class="col-lg-6">
+        <div class="card card-results">
+          <div class="card-body">
+            <h2>Análisis de Resultados</h2>
+
+            <div class="result-item">
+              <span class="result-label">🌱 Producción estimada</span>
+              <div>
+                <span class="result-value" id="produccion">-</span>
+                <span class="result-unit">kg/semana</span>
+              </div>
+            </div>
+
+            <div class="result-item">
+              <span class="result-label">💦 Consumo de agua</span>
+              <div>
+                <span class="result-value" id="aguaTotal">-</span>
+                <span class="result-unit">m³/semana</span>
+              </div>
+            </div>
+
+            <div class="result-item">
+              <span class="result-label">⚙️ Eficiencia hídrica</span>
+              <div>
+                <span class="result-value" id="eficiencia">-</span>
+                <span class="result-unit">kg/m³</span>
+              </div>
+            </div>
+
+            <div class="result-item">
+              <span class="result-label">🌍 Impacto ambiental</span>
+              <div>
+                <span class="result-value" id="impacto" style="font-size: 1.2rem;">-</span>
+              </div>
+            </div>
+
+            <div id="mensajeExplicacion" class="message-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="text-center">
+      <p>🌿 Proyecto: Optimización del uso del agua de riego en sistemas rurales sostenibles</p>
+    </footer>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+    crossorigin="anonymous"></script>
+
+  <script>
+    function calcularSimulacion() {
+      const metodo = document.getElementById("metodoRiego").value;
+      const frecuencia = document.getElementById("frecuenciaRiego").value;
+      const area = parseFloat(document.getElementById("areaCultivo").value);
+
+      if (isNaN(area) || area <= 0) {
+        alert("Por favor, ingresa un área de cultivo válida (> 0).");
+        return;
+      }
+
+      const produccionBasePorHa = 1000;
+
+      let factorFrecuenciaProd;
+      if (frecuencia === "baja") {
+        factorFrecuenciaProd = 0.8;
+      } else if (frecuencia === "media") {
+        factorFrecuenciaProd = 1.0;
+      } else {
+        factorFrecuenciaProd = 1.1;
+      }
+
+      let aguaBasePorMetodo;
+      switch (metodo) {
+        case "inundacion":
+          aguaBasePorMetodo = 800;
+          break;
+        case "aspersion":
+          aguaBasePorMetodo = 500;
+          break;
+        case "goteo":
+          aguaBasePorMetodo = 300;
+          break;
+        default:
+          aguaBasePorMetodo = 500;
+      }
+
+      let factorFrecuenciaAgua;
+      if (frecuencia === "baja") {
+        factorFrecuenciaAgua = 0.8;
+      } else if (frecuencia === "media") {
+        factorFrecuenciaAgua = 1.0;
+      } else {
+        factorFrecuenciaAgua = 1.3;
+      }
+
+      const produccionTotal = produccionBasePorHa * factorFrecuenciaProd * area;
+      const aguaTotal = aguaBasePorMetodo * factorFrecuenciaAgua * area;
+      const eficiencia = produccionTotal / aguaTotal;
+
+      let impactoTexto = "";
+      let impactoClase = "";
+      let mensajeExplicacion = "";
+
+      if (eficiencia >= 2.5) {
+        impactoTexto = "✅ Bueno";
+        impactoClase = "message-good";
+        mensajeExplicacion = "Excelente gestión hídrica. Estás produciendo una buena cantidad de alimento con un uso relativamente bajo de agua. El impacto sobre las fuentes hídricas es bajo. Este es el modelo más sostenible.";
+      } else if (eficiencia >= 1.5) {
+        impactoTexto = "⚠️ Regular";
+        impactoClase = "message-warning";
+        mensajeExplicacion = "La producción es aceptable, pero el uso del agua empieza a ser elevado. Se recomienda revisar alternativas más eficientes o reducir la frecuencia de riego.";
+      } else {
+        impactoTexto = "🔴 Crítico";
+        impactoClase = "message-critical";
+        mensajeExplicacion = "Se está utilizando mucha agua para la cantidad de alimento producida. El riesgo de sobreexplotar las fuentes de agua y afectar el ecosistema es alto. Considera cambiar a un método más eficiente como riego por goteo.";
+      }
+
+      document.getElementById("produccion").textContent = produccionTotal.toFixed(0);
+      document.getElementById("aguaTotal").textContent = aguaTotal.toFixed(0);
+      document.getElementById("eficiencia").textContent = eficiencia.toFixed(2);
+
+      const impactoSpan = document.getElementById("impacto");
+      impactoSpan.textContent = impactoTexto;
+
+      const mensajeDiv = document.getElementById("mensajeExplicacion");
+      mensajeDiv.textContent = mensajeExplicacion;
+      mensajeDiv.className = "message-box " + impactoClase;
+    }
+
+    document.getElementById("btnCalcular").addEventListener("click", calcularSimulacion);
+  </script>
+</body>
+</html>
